@@ -11,7 +11,8 @@ const errorHandler = (error, req, res, next) => {
         error.status === 400 &&
         Object.prototype.hasOwnProperty.call(error, "body");
     const isAppError = error instanceof AppError;
-    const statusCode = isMalformedJson
+    const isTooLarge = error.type === "entity.too.large";
+    const statusCode = isTooLarge ? 413 : isMalformedJson
         ? 400
         : isAppError &&
             Number.isInteger(error.statusCode) &&
@@ -19,7 +20,7 @@ const errorHandler = (error, req, res, next) => {
             error.statusCode <= 599
           ? error.statusCode
           : 500;
-    const message = isMalformedJson
+    const message = isTooLarge ? "Request body too large" : isMalformedJson
         ? "Malformed JSON request body"
         : isAppError
           ? error.message

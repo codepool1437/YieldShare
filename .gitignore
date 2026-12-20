@@ -1,9 +1,12 @@
-node_modules
+node_modules/
 dist/
 coverage/
 .env
 .env.*
 !.env.example
+*.local
+*.tsbuildinfo
 *.log
+.code0/
 .DS_Store
-.code0
+Thumbs.db

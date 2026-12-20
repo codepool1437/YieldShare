@@ -11,3 +11,8 @@ describe("Health Check API", () => {
             expect(response.body.success).toBe(true);
     });
 });
+it("returns a safe JSON response for unknown API routes", async () => {
+    const response = await request(app).get("/api/not-a-route");
+    expect(response.status).toBe(404);
+    expect(response.body.success).toBe(false);
+});

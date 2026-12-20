@@ -1,7 +1,7 @@
 import AppError from "../utils/AppError.js";
 
-const validateRequest = (schema) => (req, res, next) => {
-    const result = schema.safeParse(req.body);
+const validateRequest = (schema, source = "body") => (req, res, next) => {
+    const result = schema.safeParse(req[source]);
 
     if (!result.success) {
         const error = new AppError("Validation failed", 400);
@@ -13,7 +13,11 @@ const validateRequest = (schema) => (req, res, next) => {
         return;
     }
 
-    req.body = result.data;
+    if (source === "body") {
+        req.body = result.data;
+    } else {
+        req[`validated${source[0].toUpperCase()}${source.slice(1)}`] = result.data;
+    }
     next();
 };
 

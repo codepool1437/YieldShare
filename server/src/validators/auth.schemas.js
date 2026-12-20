@@ -31,5 +31,5 @@ export const registerSchema = z.object({
 
 export const loginSchema = z.object({
     email: emailSchema,
-    password: z.string().min(1, "Password is required")
+    password: z.string().min(1, "Password is required").refine(password => Buffer.byteLength(password, "utf8") <= 72, "Password must not exceed 72 UTF-8 bytes")
 });
