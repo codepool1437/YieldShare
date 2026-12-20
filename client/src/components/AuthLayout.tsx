@@ -17,8 +17,7 @@ export default function AuthLayout({ title, description, children, footer }: {
         </div>
         <footer className="auth-bottom">YieldShare · Agricultural resource exchange</footer>
       </section>
-      <aside className="auth-visual" aria-label="Farmers harvesting crops together">
-        <img src="/harvest.jpg" alt="Farmers working together to harvest leafy vegetables" />
+      <aside className="auth-visual">
         <div className="visual-shade" />
         <div className="visual-copy">
           <div className="exchange-symbol" aria-hidden><Wheat size={21} /><ArrowLeftRight size={19} /><Tractor size={23} /></div>
