@@ -1,7 +1,9 @@
 import express from 'express';
 import cors from 'cors';
+import authRouter from './routes/auth.routes.js';
+import errorHandler from './middlewares/errorHandler.js';
 
-const app= express();
+const app = express();
 
 //Middleware
 
@@ -18,5 +20,9 @@ app.get('/api/health', (req, res) => {
         message: "YieldShare API is running"
     });
 });
+
+app.use('/api/auth', authRouter);
+
+app.use(errorHandler);
 
 export default app;
