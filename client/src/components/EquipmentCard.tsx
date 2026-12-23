@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+import {Save} from "./Saves"
+import { Link,useSearchParams } from "react-router-dom";
 import { ArrowUpRight, MapPin, Pencil, Power, UserRound } from "lucide-react";
 import type { Equipment } from "../types/equipment";
 import EquipmentImage from "./EquipmentImage";
@@ -6,9 +7,10 @@ import EquipmentImage from "./EquipmentImage";
 export default function EquipmentCard({ equipment, isOwner = false, onDeactivate, busy = false }: {
   equipment: Equipment; isOwner?: boolean; onDeactivate?: (id: string) => void; busy?: boolean;
 }) {
-  const path = `/equipment/${equipment.id}`;
-  const media = <><EquipmentImage src={equipment.imageUrl} alt={equipment.name} category={equipment.category} className="equipment-card-image" /><span className="equipment-category">{equipment.category}</span></>;
+  const [params]=useSearchParams(); const path = "/equipment/"+equipment.id+(params.get("day")?"?day="+encodeURIComponent(params.get("day")!):"");
+  const media = <><EquipmentImage sampleTile={equipment.sampleTile} sampleId={equipment.id} src={equipment.imageUrl} alt={equipment.name} category={equipment.category} className="equipment-card-image" /><span className="equipment-category">{equipment.sampleTile!=null?"Demo · ":""}{equipment.category}</span></>;
   return <article className={`equipment-card ${!equipment.isActive ? "equipment-archived" : ""}`}>
+    {equipment.isActive && <Save id={equipment.id}/> }
     {equipment.isActive ? <Link className="equipment-card-image-link" to={path} aria-label={`View ${equipment.name}`}>{media}</Link> : <div className="equipment-card-image-link">{media}</div>}
     <div className="equipment-card-content">
       <div className="equipment-card-title-row">

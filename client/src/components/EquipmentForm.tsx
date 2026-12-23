@@ -1,3 +1,4 @@
+import EquipmentImage from "./EquipmentImage";
 import { useState, type FormEvent } from "react";
 import { ArrowLeft, ImagePlus, LoaderCircle, MapPin, Tractor } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -75,7 +76,7 @@ export default function EquipmentForm({
   }
 
   return (
-    <form className="equipment-form dashboard-card" onSubmit={submit} noValidate>
+    <div className="editgrid"><form className="equipment-form dashboard-card" onSubmit={submit} noValidate>
       {error && <div className="form-alert" role="alert">{error}</div>}
       <FormField
         label="Equipment name"
@@ -156,6 +157,6 @@ export default function EquipmentForm({
           {busy ? <><LoaderCircle aria-hidden="true" className="animate-spin" size={18} /> {submittingLabel}</> : submitLabel}
         </button>
       </div>
-    </form>
+    </form><aside className="preview dashboard-card"><small>LISTING PREVIEW</small><EquipmentImage src={values.imageUrl} alt={values.name} category={values.category} className="equipment-card-image"/><h2>{values.name.trim()?values.name:"Equipment name"}</h2><p>{values.category} · {values.location}</p><p>{values.description}</p><hr/><strong>Before you publish</strong><p>Include working width or horsepower, transport arrangements and any fuel requirements. Keep personal details out of public listings.</p></aside></div>
   );
 }

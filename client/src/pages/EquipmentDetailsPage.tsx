@@ -1,5 +1,7 @@
+import Availability from "../components/Availability";
+import {Save} from "../components/Saves";
 import { useCallback, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useSearchParams, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowLeftRight, MapPin, Pencil, Power } from "lucide-react";
 import DashboardLayout from "../components/DashboardLayout";
 import EquipmentImage from "../components/EquipmentImage";
@@ -12,6 +14,7 @@ import { useEquipmentQuery } from "../hooks/useEquipmentQuery";
 export default function EquipmentDetailsPage() {
   const { id = "" } = useParams();
   const { user } = useAuth();
+  const [params,setParams]=useSearchParams();
   const navigate = useNavigate();
   const fetcher = useCallback((signal: AbortSignal) => getEquipment(id, signal), [id]);
   const { data: equipment, loading, error, reload } = useEquipmentQuery(fetcher);
@@ -36,11 +39,12 @@ export default function EquipmentDetailsPage() {
       <Link className="equipment-back-link" to="/marketplace"><ArrowLeft size={17} /> Back to marketplace</Link>
       {loading ? <EquipmentLoading /> : error ? <EquipmentError message={error} onRetry={reload} /> : equipment && (
         <article className="equipment-detail">
-          <EquipmentImage src={equipment.imageUrl} alt={equipment.name} category={equipment.category} className="equipment-detail-image" />
+          <Save id={equipment.id}/>
+          <EquipmentImage sampleTile={equipment.sampleTile} sampleId={equipment.id} src={equipment.imageUrl} alt={equipment.name} category={equipment.category} className="equipment-detail-image" />
           <div className="equipment-detail-content">
             <div className="equipment-detail-topline">
               <span className="equipment-category-static">{equipment.category}</span>
-              <span className={isOwner ? "owner-badge" : "community-badge"}>{isOwner ? "Your listing" : "Community listing"}</span>
+              <span className={isOwner ? "owner-badge" : "community-badge"}>{equipment.sampleTile!=null?"Demo listing":isOwner ? "Your listing" : "Community listing"}</span>
             </div>
             <h1>{equipment.name}</h1>
             <p className="equipment-detail-description">{equipment.description}</p>
@@ -49,8 +53,9 @@ export default function EquipmentDetailsPage() {
               <div><strong>{equipment.owner?.name ?? "YieldShare member"}</strong><p>Equipment owner</p></div>
             </div>
             <p className="equipment-detail-location"><MapPin aria-hidden="true" size={18} />{equipment.location}</p>
+            <Availability key={equipment.id} id={equipment.id} value={params.get("day")||""} choose={day=>setParams(day?{day}:{},{replace:true})}/>
             {actionError && <p role="alert" className="form-alert equipment-action-error">{actionError}</p>}
-            {!isOwner && equipment.owner && <div className="equipment-detail-actions"><Link className="button-primary" to={`/equipment/${equipment.id}/exchange`}><ArrowLeftRight size={18} /> Request exchange</Link></div>}
+            {!isOwner && equipment.sampleTile==null && equipment.owner && <div className="equipment-detail-actions"><Link className="button-primary" to={`/equipment/${equipment.id}/exchange?${params.toString()}`}><ArrowLeftRight size={18} /> Request exchange</Link></div>}
             {isOwner && (
               <div className="equipment-detail-actions">
                 <Link className="button-primary" to={`/equipment/${equipment.id}/edit`}><Pencil size={17} /> Edit listing</Link>

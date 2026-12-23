@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { ArrowRight, CalendarDays, LoaderCircle, Wheat } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link,useSearchParams } from "react-router-dom";
 import FormField from "./FormField";
 import { FormAlert } from "./AuthFeedback";
 import { PRODUCE_UNITS, type ExchangeInput, type ProduceUnit } from "../types/exchange";
@@ -10,7 +10,7 @@ import { getAuthErrorMessage } from "../services/auth.service";
 export default function ExchangeForm({ equipmentId, bookedDates, onSubmit }: {
   equipmentId: string; bookedDates: string[]; onSubmit: (input: ExchangeInput) => Promise<void>;
 }) {
-  const [requestedDate, setDate] = useState("");
+  const [params]=useSearchParams(); const [requestedDate, setDate] = useState(params.get("day")||"");
   const [produceType, setProduce] = useState("");
   const [quantity, setQuantity] = useState("");
   const [unit, setUnit] = useState<ProduceUnit>("kg");
@@ -36,6 +36,7 @@ export default function ExchangeForm({ equipmentId, bookedDates, onSubmit }: {
     <h2>Your exchange offer</h2>
     {error && <FormAlert message={error} />}
     <FormField label="Requested booking date" icon={CalendarDays} type="date" min={todayInIndia()} value={requestedDate} onChange={e => setDate(e.target.value)} required disabled={busy} error={conflict ? "Already booked — select a different day." : undefined} hint="One full calendar day in India (IST)." />
+    <div className="week">{Array.from({length:7},(_,i)=>{const t=new Date(todayInIndia());t.setUTCDate(t.getUTCDate()+i);const day=t.toISOString().slice(0,10);return <button key={day} type="button" title={bookedDates.includes(day)?"Booked":day} aria-pressed={requestedDate===day} disabled={busy||bookedDates.includes(day)} onClick={()=>setDate(day)}>{formatBookingDate(day).split(" ").slice(0,2).join(" ")}</button>})}</div>
     {bookedDates.length > 0 && <div className="booking-info"><strong>Upcoming booked dates</strong><p>{bookedDates.slice(0, 8).map(formatBookingDate).join(" · ")}{bookedDates.length > 8 ? ` · +${bookedDates.length - 8} more` : ""}</p></div>}
     <FormField label="Produce offered" icon={Wheat} maxLength={100} placeholder="e.g. Wheat, onions, rice" value={produceType} onChange={e => setProduce(e.target.value)} required disabled={busy} />
     <div className="equipment-form-grid">

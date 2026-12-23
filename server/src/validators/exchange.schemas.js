@@ -19,7 +19,7 @@ export const createExchangeSchema = z.object({
     message: z.string().trim().max(500).default("")
 }).strict();
 
-export const decideExchangeSchema = z.object({ status: z.enum(["accepted", "rejected"]) }).strict();
+export const decideExchangeSchema = z.object({ status: z.enum(["accepted", "rejected", "cancelled"]) }).strict();
 export const exchangeIdSchema = z.object({ id });
 export const availabilityIdSchema = z.object({ equipmentId: id });
 export const exchangeListSchema = z.object({

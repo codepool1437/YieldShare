@@ -1,16 +1,21 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import { BrowserRouter } from "react-router-dom";
+import { HashRouter, BrowserRouter } from "react-router-dom";
 import App from "./App";
 import { AuthProvider } from "./contexts/AuthContext";
 import "./index.css";
 
+const Router = import.meta.env.MODE === "demo" ? HashRouter : BrowserRouter;
+import "@fontsource-variable/dm-sans/index.css";
+import "@fontsource/fraunces/latin-400.css";
+import "@fontsource/fraunces/latin-400-italic.css";
+import "./studio.css";
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <BrowserRouter>
+    <Router>
       <AuthProvider>
         <App />
       </AuthProvider>
-    </BrowserRouter>
+    </Router>
   </React.StrictMode>,
 );

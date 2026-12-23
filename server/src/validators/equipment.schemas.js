@@ -1,3 +1,4 @@
+import {isCalendarDate,todayInIndia} from "../utils/bookingDate.js";
 import { z } from "zod";
 import { EQUIPMENT_CATEGORIES } from "../models/Equipment.js";
 
@@ -34,6 +35,9 @@ export const equipmentIdSchema = z.object({
 });
 
 export const marketplaceQuerySchema = z.object({
+    day:z.string().refine(v=>isCalendarDate(v)&&v>=todayInIndia()).optional(),
+    place:z.string().trim().max(100).optional(),
+    sort:z.enum(["name"]).optional(),
     search: z.string().trim().max(100).optional(),
     category: z.enum(EQUIPMENT_CATEGORIES).optional(),
     page: z.preprocess((value) => typeof value === "string" && /^\d+$/.test(value) ? Number(value) : value, z.number().int().positive().max(10000)).default(1),

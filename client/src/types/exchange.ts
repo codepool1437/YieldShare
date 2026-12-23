@@ -1,7 +1,7 @@
 import type { EquipmentPagination } from "./equipment";
 export const PRODUCE_UNITS = ["kg", "quintal", "tonne", "litre", "piece"] as const;
 export type ProduceUnit = typeof PRODUCE_UNITS[number];
-export type ExchangeStatus = "pending" | "accepted" | "rejected";
+export type ExchangeStatus = "pending" | "accepted" | "rejected" | "cancelled";
 export type ExchangeDirection = "sent" | "received";
 export interface ExchangeInput {
   equipmentId: string;

@@ -59,3 +59,9 @@ describe("equipment validation edge cases", () => {
         }
     });
 });
+it("normalizes location and accepts future booking searches",()=>{
+ expect(marketplaceQuerySchema.parse({place:' Pune ',day:'2099-05-01',sort:'name'})).toMatchObject({place:'Pune',day:'2099-05-01',sort:'name'})
+})
+it("rejects past dates, invalid calendars and unknown sort fields",()=>{
+ for(const q of [{day:'1999-08-16'},{day:'2099-02-29'},{sort:'ownerId'},{place:'x'.repeat(101)}])expect(marketplaceQuerySchema.safeParse(q).success).toBe(false)
+})
