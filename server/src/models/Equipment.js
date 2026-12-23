@@ -59,6 +59,7 @@ const equipmentSchema = new mongoose.Schema(
             }
         },
         // Internal transaction coordination counter; never exposed or client-editable.
+        sampleTile: { type: Number, min: 0, max: 11, immutable: true },
         bookingVersion: { type: Number, default: 0, select: false },
         isActive: {
             type: Boolean,

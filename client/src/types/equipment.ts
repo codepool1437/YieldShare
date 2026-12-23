@@ -16,6 +16,7 @@ export interface EquipmentOwner {
 }
 
 export interface Equipment {
+  sampleTile?:number;
   id: string;
   name: string;
   description: string;
@@ -37,6 +38,7 @@ export interface EquipmentInput {
 }
 
 export interface EquipmentQuery {
+  day?:string; place?:string; sort?:"name";
   search?: string;
   category?: EquipmentCategory | "";
   page?: number;

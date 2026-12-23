@@ -14,16 +14,17 @@ import EditEquipmentPage from "./pages/EditEquipmentPage";
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/dashboard" replace />} />
+      <Route path="/" element={<Navigate to="/marketplace" replace />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
+      <Route path="/marketplace" element={<MarketplacePage />} />
+      <Route path="/saved" element={<MarketplacePage saved />} />
+      <Route path="/equipment/:id" element={<EquipmentDetailsPage />} />
       <Route element={<ProtectedRoute />}>
         <Route path="/dashboard" element={<DashboardPage />} />
-        <Route path="/marketplace" element={<MarketplacePage />} />
         <Route path="/equipment/mine" element={<MyListingsPage />} />
         <Route path="/equipment/new" element={<CreateEquipmentPage />} />
         <Route path="/equipment/:id/edit" element={<EditEquipmentPage />} />
-        <Route path="/equipment/:id" element={<EquipmentDetailsPage />} />
         <Route path="/equipment/:id/exchange" element={<CreateExchangePage />} />
         <Route path="/exchanges" element={<ExchangesPage />} />
       </Route>

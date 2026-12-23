@@ -1,8 +1,10 @@
+import {adapter,demo} from "./demo"
 import axios from "axios";
 import { clearSession, readSession, SESSION_STORAGE_KEY } from "../utils/session";
 
 export { SESSION_STORAGE_KEY };
 const api = axios.create({
+  ...(demo ? {adapter} : {}),
   baseURL: (import.meta.env.VITE_API_URL || "http://localhost:5000/api").replace(/\/+$/, ""),
   timeout: 15000,
   headers: { "Content-Type": "application/json" },

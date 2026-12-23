@@ -4,7 +4,26 @@ YieldShare is a full-stack MERN equipment-sharing marketplace for farming commun
 
 The platform manages exchange requests, booking availability and reservation conflicts without requiring monetary transactions.
 
-## Live Demo
+## Try this release
+
+Extract the archive and open **Try YieldShare/index.html**. The demo runs locally with five fictional profiles and eight illustrated listings. Use the initials menu to switch roles. It is a single-browser simulation and cannot make real reservations. Run `npm ci` and `npm run demo` inside client to rebuild the demo. Use `npm run build` for the separate API-backed frontend.
+
+![New marketplace](docs/screenshots/marketplace.png)
+
+### Changes in this version
+
+- Public marketplace with combined keyword, category, location and availability filtering, plus alphabetical sorting.
+- Device-local saved listings scoped by account or guest. Compare up to three machines side by side.
+- Weekly availability selector and date handoff to the offer form. The API checks reservations again on submission.
+- Live listing preview and owner management. Keep equipment descriptions and image URLs public-safe.
+- Download confirmed dates as all-day ICS calendar events. Remove imported events manually if you cancel later.
+- Withdraw a pending offer or cancel a future confirmed booking. A cancellation releases the reservation and stays in the exchange history.
+
+The hero and sample equipment illustrations are AI-generated. The demo uses local storage for sample data. Real account authorization remains on the Express server. Rebuild and deploy both production components together for the new filters and cancellation behavior.
+
+## Original deployment references
+
+These links point to the earlier version. This ZIP has not been published.
 
 - **Live Application:** https://yield-share.vercel.app
 - **GitHub Repository:** https://github.com/codepool1437/YieldShare
@@ -195,7 +214,7 @@ Transactions also coordinate booking operations with equipment deactivation, red
 
 Booking dates represent full calendar days in the Asia/Kolkata timezone and are stored using the `YYYY-MM-DD` format.
 
-Accepted and rejected requests are terminal states. Deactivating equipment removes it from the public marketplace without deleting historical exchange records.
+Rejected and cancelled requests are final. Either participant can cancel an accepted booking before its scheduled day in India. Deactivating equipment removes it from the public marketplace without deleting historical exchange records.
 
 ## Application Screenshots
 
@@ -203,9 +222,9 @@ Accepted and rejected requests are terminal states. Deactivating equipment remov
 
 ![Dashboard](docs/screenshots/dashboard.png)
 
-### Equipment Marketplace
+### Equipment availability
 
-![Marketplace](docs/screenshots/marketplace.png)
+![Equipment details](docs/screenshots/details.png)
 
 ### My Equipment Listings
 
@@ -334,7 +353,7 @@ http://localhost:5173
 | DELETE | `/api/equipment/:id` | Deactivate equipment |
 | GET | `/api/exchanges` | Retrieve exchange requests |
 | POST | `/api/exchanges` | Create an exchange request |
-| PATCH | `/api/exchanges/:id/status` | Accept or reject a request |
+| PATCH | `/api/exchanges/:id/status` | Accept, reject or cancel a request |
 | GET | `/api/exchanges/availability/:equipmentId` | Retrieve booked dates |
 | GET | `/api/exchanges/summary` | Retrieve dashboard statistics |
 
@@ -357,12 +376,12 @@ npm test
 | Authentication routes | 10 |
 | Authentication schemas | 3 |
 | Equipment routes | 9 |
-| Equipment schemas | 6 |
+| Equipment schemas | 8 |
 | Equipment services | 6 |
 | Exchange routes | 7 |
-| Exchange business logic | 13 |
+| Exchange business logic | 15 |
 | Health endpoint | 2 |
-| **Total** | **56/56** |
+| **Total** | **60/60** |
 
 The automated suite uses Vitest and Supertest, with mocked dependencies where appropriate.
 
@@ -489,7 +508,7 @@ YieldShare is a functional MVP intended for demonstration and further developmen
 Current limitations include:
 
 - Reservations are limited to single calendar days.
-- No booking cancellation or rescheduling.
+- No same-day cancellation or automatic rescheduling.
 - No integrated chat or notification system.
 - No payment or delivery logistics.
 - No account recovery or refresh tokens.
@@ -497,7 +516,7 @@ Current limitations include:
 - Location is manually entered rather than geographically verified.
 - Equipment and produce quality are not independently verified.
 - Equipment images use external URLs rather than an integrated file upload service.
-- JWTs are stored in browser localStorage for this MVP.
+- JWTs are stored in browser sessionStorage for this MVP.
 - Marketplace search uses escaped substring matching rather than full-text indexing.
 - Render's free hosting tier may introduce cold-start delays.
 - Automated tests using mocks do not replace live database and browser regression testing.
@@ -505,10 +524,10 @@ Current limitations include:
 ## Future Enhancements
 
 - Multi-day equipment reservations
-- Booking cancellation and rescheduling
+- Rescheduling
 - Farmer profiles and reputation systems
 - Equipment and user reviews
-- Location-based equipment discovery
+- Distance-based equipment discovery
 - Real-time messaging and notifications
 - Image uploads using cloud storage
 - Exchange completion and handover tracking

@@ -54,6 +54,7 @@ export async function createExchange(requesterId, input) {
     return mongoose.connection.transaction(async (session) => {
         assertFutureDate(input.requestedDate);
         const equipment = await lockActiveEquipment(input.equipmentId, session);
+        if (Number.isInteger(equipment.sampleTile)) throw new AppError("Sample equipment cannot be reserved", 409);
         if (String(equipment.ownerId) === String(requesterId)) throw new AppError("You cannot request your own equipment", 400);
         if (await ExchangeRequest.exists(slotFilter(equipment._id, input.requestedDate)).session(session)) {
             throw new AppError("Equipment is already booked on that date", 409);
@@ -85,6 +86,19 @@ export async function listExchanges(userId, { direction, status, page, pageSize 
 }
 
 export async function decideExchange(id, userId, status) {
+    if (status === "cancelled") {
+        // Check membership, state and cutoff in the same atomic update.
+        const changed = await ExchangeRequest.findOneAndUpdate({
+            _id: id,
+            $or: [
+                { status: "pending", requesterId: userId },
+                { status: "accepted", requestedDate: { $gt: todayInIndia() },
+                    $or: [{ requesterId: userId }, { ownerId: userId }] }
+            ]
+        }, { $set: { status, decidedAt: new Date() } }, { new: true, runValidators: true });
+        if (!changed) throw new AppError("This exchange cannot be cancelled by this account or at this time.", 409);
+        return serialize(changed);
+    }
     if (!["accepted", "rejected"].includes(status)) throw new AppError("Invalid decision", 400);
     if (status === "rejected") {
         const record = await ExchangeRequest.findById(id);

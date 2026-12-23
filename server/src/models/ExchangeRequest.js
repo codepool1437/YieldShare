@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-export const EXCHANGE_STATUSES = ["pending", "accepted", "rejected"];
+export const EXCHANGE_STATUSES = ["pending", "accepted", "rejected", "cancelled"];
 export const PRODUCE_UNITS = ["kg", "quintal", "tonne", "litre", "piece"];
 
 const exchangeSchema = new mongoose.Schema({

@@ -16,7 +16,7 @@ export default function ExchangesPage() {
   const location = useLocation();
   const direction: ExchangeDirection = params.get("direction") === "received" ? "received" : "sent";
   const rawStatus = params.get("status");
-  const status: ExchangeStatus | "" = rawStatus === "pending" || rawStatus === "accepted" || rawStatus === "rejected" ? rawStatus : "";
+  const status: ExchangeStatus | "" = rawStatus === "cancelled" || rawStatus === "pending" || rawStatus === "accepted" || rawStatus === "rejected" ? rawStatus : "";
   const page = Math.min(10000, Math.max(1, Number.parseInt(params.get("page") || "1", 10) || 1));
   const [actionError, setActionError] = useState("");
   const [notice, setNotice] = useState((location.state as { notice?: string } | null)?.notice || "");
@@ -28,13 +28,13 @@ export default function ExchangesPage() {
     setActionError(""); setNotice("");
     setParams({ direction: nextDirection, ...(nextStatus ? { status: nextStatus } : {}), page: String(nextPage) });
   };
-  async function handleDecision(id: string, decision: "accepted" | "rejected") {
-    if (inFlight.current || !window.confirm(decision === "accepted" ? "Accept this offer and reserve the equipment for this date?" : "Reject this offer? This decision is final.")) return;
+  async function handleDecision(id: string, decision: "accepted" | "rejected" | "cancelled") {
+    if (inFlight.current || !window.confirm(decision==="cancelled"?"Cancel this exchange? Any reserved date will be released.":decision === "accepted" ? "Accept this offer and reserve the equipment for this date?" : "Reject this offer? This decision is final.")) return;
     inFlight.current = true; setBusyId(id); setActionError(""); setNotice("");
     try {
       const updated = await decideExchange(id, decision);
       setData(current => current && ({ ...current, items: current.items.map(item => item.id === id ? updated : item) }));
-      setNotice(decision === "accepted" ? "Offer accepted. The equipment is reserved." : "Offer rejected.");
+      setNotice(decision==="cancelled"?"Exchange cancelled.":decision === "accepted" ? "Offer accepted. The equipment is reserved." : "Offer rejected.");
       reload();
     } catch (err) { setActionError(getAuthErrorMessage(err)); }
     finally { inFlight.current = false; setBusyId(null); }
@@ -47,7 +47,7 @@ export default function ExchangesPage() {
         <button className={direction === "received" ? "selected" : ""} aria-pressed={direction === "received"} onClick={() => change("received", status)}><ArrowDownLeft size={18} /> Received</button>
       </div>
       <label className="sr-only" htmlFor="exchange-status">Filter by status</label>
-      <select id="exchange-status" className="form-input" value={status} onChange={e => change(direction, e.target.value as ExchangeStatus | "")}><option value="">All statuses</option><option value="pending">Pending</option><option value="accepted">Accepted</option><option value="rejected">Rejected</option></select>
+      <select id="exchange-status" className="form-input" value={status} onChange={e => change(direction, e.target.value as ExchangeStatus | "")}><option value="">All statuses</option><option value="pending">Pending</option><option value="accepted">Accepted</option><option value="rejected">Rejected</option><option value="cancelled">Cancelled</option></select>
     </div>
     {actionError && <FormAlert message={actionError} />}
     {notice && <p className="exchange-notice" role="status">{notice}</p>}

@@ -11,7 +11,7 @@ export async function listExchanges(query: ExchangeQuery, signal?: AbortSignal) 
   const response = await api.get<ApiResponse<ExchangePage>>(path, { params: query, signal });
   return response.data.data;
 }
-export async function decideExchange(id: string, status: "accepted" | "rejected") {
+export async function decideExchange(id: string, status: "accepted" | "rejected" | "cancelled") {
   const response = await api.patch<ApiResponse<Exchange>>(`${path}/${encodeURIComponent(id)}/status`, { status });
   return response.data.data;
 }

@@ -1,3 +1,4 @@
+import {current,demo} from "../services/demo"
 import { createContext, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { getCurrentUser, login as loginRequest, register as registerRequest } from "../services/auth.service";
 import { readSession, writeSession, clearSession } from "../utils/session";
@@ -53,7 +54,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = useCallback(async (credentials: AuthCredentials) => save(await loginRequest(credentials)), [save]);
   const register = useCallback(async (credentials: RegisterCredentials) => save(await registerRequest(credentials)), [save]);
   const value = useMemo(() => ({
-    user: session?.user ?? null, token: session?.token ?? null, isLoading, login, register, logout
+    user: demo ? current() : session?.user ?? null, token: session?.token ?? null, isLoading, login, register, logout
   }), [session, isLoading, login, register, logout]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

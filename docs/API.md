@@ -29,3 +29,9 @@ Exchange create example (use a real equipment ID and non-past date):
 Units: kg, quintal, tonne, litre, piece. Decision: {"status":"accepted"} or {"status":"rejected"}. Server derives identities from JWT/equipment record and refuses client-supplied identity/status fields.
 
 Success responses include success: true, message and data (health has no data). Lists return data.items and data.pagination. Failures include success: false, message, and optionally validation details by field. Main status codes: 200, 201, 400 bad input, 401 unauthorized, 403 forbidden, 404 not found, 409 conflict, 500 unexpected error. Internal errors are not exposed.
+
+## Marketplace and exchange updates
+
+GET /api/equipment supports place (case-insensitive substring up to 100 characters), day (today or later, YYYY-MM-DD in India) and sort=name in addition to existing filters. A day excludes accepted reservations before pagination. Availability can change until acceptance.
+
+PATCH /api/exchanges/:id/status accepts {"status":"cancelled"} for a requester withdrawing a pending offer or either participant cancelling an accepted booking before its date. Invalid transitions return 409. The exchange list supports status=cancelled.

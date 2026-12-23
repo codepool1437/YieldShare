@@ -26,7 +26,23 @@ describe("Exchange rules and persistence contract", () => {
         vi.spyOn(ExchangeRequest, "create").mockResolvedValue([record]);
         vi.spyOn(User, "findById").mockReturnValue({ select: () => query({ name: "Farmer" }) });
     });
+    it("limits cancellation to requesters of pending offers or participants before the booked day",async()=>{
+        ExchangeRequest.findOneAndUpdate.mockResolvedValue({...record,status:"cancelled"});
+        expect((await decideExchange(id, requester, "cancelled")).status).toBe("cancelled");
+        expect(ExchangeRequest.findOneAndUpdate).toHaveBeenCalledWith(
+            {_id:id,$or:[{status:"pending",requesterId:requester},{status:"accepted",requestedDate:{$gt:todayInIndia()},$or:[{requesterId:requester},{ownerId:requester}]}]},
+            expect.objectContaining({$set:expect.objectContaining({status:"cancelled"})}),expect.any(Object));
+    });
+    it("refuses a cancellation if the atomic state check fails",async()=>{
+        ExchangeRequest.findOneAndUpdate.mockResolvedValue(null);
+        await expect(decideExchange(id,owner,"cancelled")).rejects.toThrow(/cannot be cancelled/);
+    });
     afterEach(() => vi.restoreAllMocks());
+    it("blocks offers on sample equipment including image slot zero",async()=>{
+        Equipment.findOneAndUpdate.mockResolvedValue({_id:equipmentId,ownerId:owner,sampleTile:0});
+        await expect(createExchange(requester,input)).rejects.toThrow("Sample equipment cannot be reserved");
+        expect(ExchangeRequest.create).not.toHaveBeenCalled();
+    });
 
     it("validates actual dates including leap years and rejects past dates", () => {
         expect(isCalendarDate("2028-02-29")).toBe(true);

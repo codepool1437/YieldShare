@@ -1,3 +1,4 @@
+import ExchangeRequest from "../models/ExchangeRequest.js";
 import mongoose from "mongoose";
 import Equipment from "../models/Equipment.js";
 import AppError from "../utils/AppError.js";
@@ -18,6 +19,7 @@ const serializeEquipment = (equipment) => {
         name: item.name,
         description: item.description,
         category: item.category,
+        ...(Number.isInteger(item.sampleTile) ? {sampleTile:item.sampleTile} : {}),
         location: item.location,
         ...(item.imageUrl ? { imageUrl: item.imageUrl } : {}),
         isActive: item.isActive,
@@ -52,9 +54,11 @@ const ensureOwner = async (id, ownerId) => {
     return equipment;
 };
 
-export const listEquipment = async ({ search, category, page, pageSize }) => {
+export const listEquipment = async ({ search, category, page, pageSize, place, day, sort }) => {
     const filter = { isActive: true };
     if (category) filter.category = category;
+    if(place) filter.location = {$regex:escapeRegex(place), $options:"i"};
+    if(day) filter._id = {$nin:await ExchangeRequest.distinct("equipmentId",{requestedDate:day,status:"accepted"})};
     if (search) {
         const escaped = escapeRegex(search);
         filter.$or = [
@@ -68,7 +72,7 @@ export const listEquipment = async ({ search, category, page, pageSize }) => {
     const [records, totalItems] = await Promise.all([
         populateOwner(
             Equipment.find(filter)
-                .sort({ createdAt: -1, _id: -1 })
+                .sort(sort==="name"? {name:1,_id:1}:{ createdAt: -1, _id: -1 })
                 .skip(skip)
                 .limit(pageSize)
         ),

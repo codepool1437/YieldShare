@@ -1,53 +1,26 @@
-import type { ReactNode } from "react";
-import { ArrowLeftRight, LayoutDashboard, LogOut, Plus, Store, Tractor } from "lucide-react";
-import { NavLink, useLocation } from "react-router-dom";
-import Brand from "./Brand";
-import { useAuth } from "../hooks/useAuth";
-
-export default function DashboardLayout({ children }: { children: ReactNode }) {
-  const { user, logout } = useAuth();
-  const location = useLocation();
-  const heading = location.pathname.startsWith("/exchanges") ? "Exchange requests" : location.pathname.endsWith("/exchange") ? "Request exchange" : location.pathname.startsWith("/equipment/mine")
-    ? "My listings"
-    : location.pathname.startsWith("/equipment/new")
-      ? "Create listing"
-      : location.pathname.includes("/edit")
-        ? "Edit listing"
-        : location.pathname.startsWith("/equipment/")
-          ? "Equipment details"
-          : location.pathname.startsWith("/marketplace")
-            ? "Marketplace"
-            : "Overview";
-  return (
-    <div className="workspace">
-      <aside className="workspace-sidebar">
-        <Brand />
-        <nav aria-label="Main navigation">
-          <NavLink end to="/dashboard" className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}><LayoutDashboard size={20} /> Overview</NavLink>
-          <NavLink to="/marketplace" className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}><Store size={20} /> Marketplace</NavLink>
-          <NavLink to="/equipment/mine" className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}><Tractor size={20} /> My listings</NavLink>
-          <NavLink to="/exchanges" className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}><ArrowLeftRight size={20} /> Exchanges</NavLink>
-          <NavLink to="/equipment/new" className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}><Plus size={20} /> Add equipment</NavLink>
-        </nav>
-        <button type="button" onClick={logout} className="nav-item sidebar-logout"><LogOut size={19} /> Sign out</button>
-      </aside>
-      <div className="workspace-body">
-        <header className="workspace-header">
-          <div className="mobile-brand"><Brand /></div>
-          <span className="desktop-heading">{heading}</span>
-          <div className="header-user"><span className="avatar">{user?.name.slice(0, 1).toUpperCase() || "U"}</span><span className="header-name">{user?.name}</span>
-            <button type="button" onClick={logout} className="mobile-logout" aria-label="Sign out"><LogOut size={20} /></button>
-          </div>
-        </header>
-        <nav className="workspace-mobile-nav" aria-label="Main navigation">
-          <NavLink end to="/dashboard" className={({ isActive }) => `mobile-nav-link ${isActive ? "active" : ""}`}><LayoutDashboard size={17} /> Overview</NavLink>
-          <NavLink to="/marketplace" className={({ isActive }) => `mobile-nav-link ${isActive ? "active" : ""}`}><Store size={17} /> Market</NavLink>
-          <NavLink to="/equipment/mine" className={({ isActive }) => `mobile-nav-link ${isActive ? "active" : ""}`}><Tractor size={17} /> My listings</NavLink>
-          <NavLink to="/exchanges" className={({ isActive }) => `mobile-nav-link ${isActive ? "active" : ""}`}><ArrowLeftRight size={17} /> Exchanges</NavLink>
-          <NavLink to="/equipment/new" className={({ isActive }) => `mobile-nav-link ${isActive ? "active" : ""}`}><Plus size={17} /> Add</NavLink>
-        </nav>
-        <main className="workspace-content">{children}</main>
-      </div>
-    </div>
-  );
+import {useEffect,useState,type ReactNode} from 'react'
+import {Link,NavLink,useLocation} from 'react-router-dom'
+import {Heart,Plus,ChevronDown,Menu,ArrowUpRight,X} from 'lucide-react'
+import {useAuth} from '../hooks/useAuth'
+import Brand from './Brand'
+import {demo,profiles,resetDemo} from '../services/demo'
+export default function DashboardLayout({children}:{children:ReactNode}){
+ const {user,logout}=useAuth(),{pathname}=useLocation()
+ const [open,set]=useState('')
+ useEffect(()=>{set('');window.scrollTo(0,0)},[pathname])
+ useEffect(()=>{const close=(e:KeyboardEvent)=>{if(e.key==='Escape')set('')};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close)},[])
+ return <div className="shell" onClick={()=>set('')}>
+ <header className="mast"><div className="bound topbar" onClick={e=>e.stopPropagation()}>
+ <Brand/><nav className={open==='nav'?'visible':''}>
+ <NavLink to="/marketplace">Marketplace</NavLink><NavLink to="/dashboard">Overview</NavLink><NavLink to="/equipment/mine">My listings</NavLink><NavLink to="/exchanges">Exchanges</NavLink>
+ </nav>
+ <div className="account"><NavLink className="hearts" aria-label="Saved equipment" to="/saved"><Heart size={21}/></NavLink>
+ <Link className="button-primary" to="/equipment/new"><Plus size={18} aria-label="List equipment"/><span>List equipment</span></Link>
+ {user?<button aria-label="Account menu" className="identity" aria-expanded={open==='me'} onClick={()=>set(open==='me'?'':'me')}><span>{user.name.split(' ').map(n=>n[0]).join('').slice(0,2)}</span><ChevronDown size={15}/></button>:<Link to="/login">Sign in</Link>}
+ <button aria-label="Menu" className="hamb" onClick={()=>set(open==='nav'?'':'nav')}>{open==='nav'?<X/>:<Menu/>}</button></div>
+ {open==='me'&&<div className="dropdown"><strong>{user?.name}</strong><Link to="/dashboard">My overview <ArrowUpRight size={16}/></Link>{demo?<><small>Switch demo farmer</small>{profiles.map(p=><button key={p.id} onClick={()=>{localStorage.setItem('ys.profile',p.id);location.hash='/marketplace';location.reload()}}>{p.name}{p.id===user?.id?' ✓':''}</button>)}<button onClick={()=>{if(confirm('Replace sample changes with the original listings and offers?'))resetDemo()}}>Reset demo data</button></>:<button onClick={()=>{logout();set('')}}>Sign out</button>}</div>}
+ </div></header>
+ <main className="bound content">{children}</main>
+ <footer className="bound foot"><Brand/><span>One day of equipment use in exchange for produce.</span><Link to="/marketplace">Browse equipment ↑</Link></footer>
+ </div>
 }
