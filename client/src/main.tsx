@@ -5,7 +5,8 @@ import App from "./App";
 import { AuthProvider } from "./contexts/AuthContext";
 import "./index.css";
 
-const Router = import.meta.env.MODE === "demo" ? HashRouter : BrowserRouter;
+import { demo } from "./services/demo";
+const Router = demo ? HashRouter : BrowserRouter;
 import "@fontsource-variable/dm-sans/index.css";
 import "@fontsource/fraunces/latin-400.css";
 import "@fontsource/fraunces/latin-400-italic.css";

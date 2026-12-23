@@ -14,6 +14,7 @@ function isPublicAuthPath(url: string | undefined) {
   return url === "/auth/login" || url === "/auth/register";
 }
 api.interceptors.request.use(config => {
+  if (demo) return config;
   const token = readSession()?.token;
   if (token && !isPublicAuthPath(config.url) && config.url?.startsWith("/") && !config.url.startsWith("//")) {
     config.headers.Authorization = `Bearer ${token}`;
@@ -21,7 +22,7 @@ api.interceptors.request.use(config => {
   return config;
 });
 api.interceptors.response.use(response => response, (error: unknown) => {
-  if (axios.isAxiosError(error) && error.response?.status === 401 && !isPublicAuthPath(error.config?.url)) {
+  if (!demo && axios.isAxiosError(error) && error.response?.status === 401 && !isPublicAuthPath(error.config?.url)) {
     const current = readSession();
     const sent = error.config?.headers?.Authorization;
     if (current && sent === `Bearer ${current.token}`) {

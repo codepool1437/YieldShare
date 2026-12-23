@@ -16,7 +16,7 @@ export const AuthContext = createContext<AuthContextValue | undefined>(undefined
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<AuthSession | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(!demo);
 
   const save = useCallback((next: AuthSession) => {
     writeSession(next);
@@ -28,6 +28,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (demo) return;
     const controller = new AbortController();
     const unauthorized = () => { logout(); setIsLoading(false); };
     window.addEventListener("yieldshare:unauthorized", unauthorized);

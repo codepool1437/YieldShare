@@ -1,3 +1,4 @@
+import {demo} from "../services/demo";
 import {useState} from "react";
 import type {EquipmentCategory} from "../types/equipment";
 
@@ -11,7 +12,7 @@ export default function EquipmentImage({sampleId,sampleTile,src,alt,className=""
     const url=new URL(src||"");
     safe=["https:","http:"].includes(url.protocol)&&!url.username&&!url.password;
   }catch{ /* Show a category illustration instead. */ }
-  if(src&&safe&&failed!==src){
+  if(!demo&&src&&safe&&failed!==src){
     return <img className={className} src={src} alt={alt} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={()=>setFailed(src)}/>;
   }
   const offline=/^seed[0-7]$/.test(sampleId||"");
