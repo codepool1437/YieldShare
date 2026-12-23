@@ -1,14 +1,15 @@
 import {useEffect,useReducer} from "react"
 import {Heart} from 'lucide-react'
 import {useAuth} from '../hooks/useAuth'
-import {demo} from '../services/demo'
+import {demo,sampleStorage} from '../services/demo'
 export function useSaves(){
  const {user}=useAuth()
  const [,refresh]=useReducer(n=>n+1,0); useEffect(()=>{window.addEventListener("saved",refresh);return()=>window.removeEventListener("saved",refresh)},[])
  const key='ys.saved.'+(demo?'sample.':'')+(user?.id||'guest')
- const ids:string[]=JSON.parse(localStorage.getItem(key)||'[]')
+ const store = demo ? sampleStorage() : localStorage
+ const ids:string[]=JSON.parse(store.getItem(key)||'[]')
  function toggle(id:string){
-  localStorage.setItem(key,JSON.stringify(ids.includes(id)?ids.filter(i=>i!==id):[id,...ids]))
+  store.setItem(key,JSON.stringify(ids.includes(id)?ids.filter(i=>i!==id):[id,...ids]))
   window.dispatchEvent(new Event('saved'))
  }
  return {ids,toggle}

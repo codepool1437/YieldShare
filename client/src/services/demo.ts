@@ -2,9 +2,12 @@ import type { AxiosAdapter } from 'axios'
 import type {Equipment,EquipmentCategory} from '../types/equipment'
 import type {Exchange} from '../types/exchange'
 import {todayInIndia} from '../utils/bookingDate'
-export const demo=import.meta.env.MODE==='demo'
+export const offline = import.meta.env.MODE === 'demo'
+// Full document navigation keeps demo and live clients separate.
+export const demo = offline || ['/demo', '/demo/'].includes(window.location.pathname)
+export const sampleStorage = () => offline ? localStorage : sessionStorage
 export const profiles=['Jaydip Chavan','Meera Patil','Aarav Desai','Kiran More','Suresh Kale'].map((name,i)=>({name,id:'farmer'+i,email:'farmer'+i+'@example.test',location:['Pune','Nashik','Satara','Baramati','Sangli'][i]}))
-export const current=()=>profiles.find(u=>u.id===localStorage.getItem('ys.profile'))||profiles[0]
+export const current=()=>profiles.find(u=>u.id===sampleStorage().getItem('ys.profile'))||profiles[0]
 const seed:[string,EquipmentCategory,string,number,string][]=[
  ['Mahindra 575 DI','Tractor','Nashik',1,'45 HP tractor with an open cab. Ideal for ploughing and hauling on medium-sized plots.'],
  ['CropMaster Combine','Harvester','Satara',2,'Wide grain header for wheat and rice. Please confirm field access before collection.'],
@@ -22,9 +25,19 @@ function initial(){
  const offers:Exchange[]=[{id:'first',equipmentId:'seed3',equipmentName:items[3].name,equipmentLocation:'Pune',requesterId:profiles[1].id,ownerId:profiles[0].id,ownerName:profiles[0].name,requesterName:profiles[1].name,produceType:'Onions',quantity:25,unit:'kg',message:'I can collect the set in the morning and return it by sunset.',requestedDate:date.toISOString().slice(0,10),status:'pending',createdAt:now(),updatedAt:now(),decidedAt:null}]
  return {items,offers}
 }
-export function resetDemo(){localStorage.removeItem(key);localStorage.removeItem('ys.profile');location.hash='/marketplace';location.reload()}
+export function clearDemo() {
+ const store = sampleStorage()
+ store.removeItem(key)
+ store.removeItem('ys.profile')
+ profiles.forEach(p => store.removeItem('ys.saved.sample.' + p.id))
+}
+export function resetDemo(){
+ clearDemo()
+ location.hash='/marketplace'
+ location.reload()
+}
 export const adapter:AxiosAdapter=async config=>{
- const db:{items:Equipment[],offers:Exchange[]}=JSON.parse(localStorage.getItem(key)||'null')||initial()
+ const db:{items:Equipment[],offers:Exchange[]}=JSON.parse(sampleStorage().getItem(key)||'null')||initial()
  const {items,offers}=db,me=current(),q=config.params||{},path=config.url||'',body=JSON.parse(config.data||'{}')
  const [,resource,id]=path.split('/')
  const page=Number(q.page||1),pageSize=Number(q.pageSize||12)
@@ -75,6 +88,6 @@ export const adapter:AxiosAdapter=async config=>{
  }
  o.status=body.status;o.decidedAt=now();return o
  }
- const data=process();localStorage.setItem(key,JSON.stringify(db))
+ const data=process();sampleStorage().setItem(key,JSON.stringify(db))
  return {data:{success:true,data},config,status:200,statusText:'OK',headers:{}}
 }

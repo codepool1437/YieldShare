@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { ArrowLeftRight, Tractor, Wheat } from "lucide-react";
+import DemoBar from "./DemoBar";
 import Brand from "./Brand";
 
 export default function AuthLayout({ title, description, children, footer }: {
@@ -14,6 +15,7 @@ export default function AuthLayout({ title, description, children, footer }: {
           <p className="auth-description">{description}</p>
           {children}
           <div className="auth-footer">{footer}</div>
+          <DemoBar compact />
         </div>
         <footer className="auth-bottom">YieldShare · Agricultural resource exchange</footer>
       </section>

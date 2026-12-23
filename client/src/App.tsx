@@ -11,12 +11,14 @@ import CreateExchangePage from "./pages/CreateExchangePage";
 import ExchangesPage from "./pages/ExchangesPage";
 import EditEquipmentPage from "./pages/EditEquipmentPage";
 
+import { demo } from "./services/demo";
+
 export default function App() {
   return (
     <Routes>
       <Route path="/" element={<Navigate to="/marketplace" replace />} />
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
+      {demo ? <Route path="/login" element={<Navigate to="/dashboard" replace />} /> : <Route path="/login" element={<LoginPage />} />}
+      <Route path="/register" element={demo ? <Navigate to="/dashboard" replace /> : <RegisterPage />} />
       <Route path="/marketplace" element={<MarketplacePage />} />
       <Route path="/saved" element={<MarketplacePage saved />} />
       <Route path="/equipment/:id" element={<EquipmentDetailsPage />} />
