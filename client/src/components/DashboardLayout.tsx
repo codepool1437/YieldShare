@@ -2,11 +2,13 @@ import {useEffect,useState,type ReactNode} from 'react'
 import {Link,NavLink,useLocation} from 'react-router-dom'
 import {Heart,Plus,ChevronDown,Menu,ArrowUpRight,X} from 'lucide-react'
 import {useAuth} from '../hooks/useAuth'
+import {SavedNotice,useTabMotion} from "./Motion"
 import Brand from './Brand'
 import DemoBar from "./DemoBar"
 import {demo,profiles,resetDemo,sampleStorage} from '../services/demo'
 export default function DashboardLayout({children}:{children:ReactNode}){
  const {user,logout}=useAuth(),{pathname}=useLocation()
+ useTabMotion(pathname)
  const [open,set]=useState('')
  useEffect(()=>{set('');window.scrollTo(0,0)},[pathname])
  useEffect(()=>{const close=(e:KeyboardEvent)=>{if(e.key==='Escape')set('')};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close)},[])
@@ -22,7 +24,7 @@ export default function DashboardLayout({children}:{children:ReactNode}){
  <button aria-label="Menu" className="hamb" onClick={()=>set(open==='nav'?'':'nav')}>{open==='nav'?<X/>:<Menu/>}</button></div>
  {open==='me'&&<div className="dropdown"><strong>{user?.name}</strong><Link to="/dashboard">My overview <ArrowUpRight size={16}/></Link>{demo?<><small>Switch demo farmer</small>{profiles.map(p=><button key={p.id} onClick={()=>{sampleStorage().setItem('ys.profile',p.id);location.hash='/marketplace';location.reload()}}>{p.name}{p.id===user?.id?' ✓':''}</button>)}<button onClick={()=>{if(confirm('Replace sample changes with the original listings and offers?'))resetDemo()}}>Reset demo data</button></>:<button onClick={()=>{logout();set('')}}>Sign out</button>}</div>}
  </div></header>
- <main className="bound content">{children}</main>
+ <SavedNotice/><main key={pathname} className="bound content">{children}</main>
  <footer className="bound foot"><Brand/><span>One day of equipment use in exchange for produce.</span><Link to="/marketplace">Browse equipment ↑</Link></footer>
  </div>
 }

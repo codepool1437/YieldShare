@@ -1,3 +1,4 @@
+import {useDecision} from "../components/Motion";
 import { useCallback, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Plus } from "lucide-react";
@@ -10,6 +11,7 @@ import { deactivateEquipment, getMyEquipment } from "../services/equipment.servi
 import { useEquipmentQuery } from "../hooks/useEquipmentQuery";
 
 export default function MyListingsPage() {
+  const {ask,modal}=useDecision();
   const [page, setPage] = useState(1);
   const [actionError, setActionError] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -18,7 +20,7 @@ export default function MyListingsPage() {
   const { data: result, loading, error, reload, setData } = useEquipmentQuery(fetcher);
 
   async function handleDeactivate(id: string) {
-    if (busyRef.current || !window.confirm("Deactivate this listing? It will be hidden from the marketplace, but retained in your history.")) return;
+    if (busyRef.current || !(await ask("deactivate"))) return;
     busyRef.current = true; setBusyId(id); setActionError("");
     try {
       await deactivateEquipment(id);
@@ -29,6 +31,7 @@ export default function MyListingsPage() {
   }
 
   return <DashboardLayout>
+    {modal}
     <div className="equipment-page-heading">
       <div className="dashboard-heading"><h1>My listings</h1><p>Manage your equipment and view previously deactivated listings.</p></div>
       <Link className="button-primary" to="/equipment/new"><Plus size={18} aria-hidden /> Add equipment</Link>

@@ -11,6 +11,7 @@ import "@fontsource-variable/dm-sans/index.css";
 import "@fontsource/fraunces/latin-400.css";
 import "@fontsource/fraunces/latin-400-italic.css";
 import "./studio.css";
+import "./motion.css";
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <Router>

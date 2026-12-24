@@ -1,3 +1,4 @@
+import {useDecision} from "../components/Motion";
 import { useCallback, useRef, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { ArrowDownLeft, ArrowUpRight, Store } from "lucide-react";
@@ -12,6 +13,7 @@ import { getAuthErrorMessage } from "../services/auth.service";
 import type { ExchangeDirection, ExchangeStatus } from "../types/exchange";
 
 export default function ExchangesPage() {
+  const {ask,modal}=useDecision();
   const [params, setParams] = useSearchParams();
   const location = useLocation();
   const direction: ExchangeDirection = params.get("direction") === "received" ? "received" : "sent";
@@ -29,7 +31,7 @@ export default function ExchangesPage() {
     setParams({ direction: nextDirection, ...(nextStatus ? { status: nextStatus } : {}), page: String(nextPage) });
   };
   async function handleDecision(id: string, decision: "accepted" | "rejected" | "cancelled") {
-    if (inFlight.current || !window.confirm(decision==="cancelled"?"Cancel this exchange? Any reserved date will be released.":decision === "accepted" ? "Accept this offer and reserve the equipment for this date?" : "Reject this offer? This decision is final.")) return;
+    if (inFlight.current || !(await ask(decision))) return;
     inFlight.current = true; setBusyId(id); setActionError(""); setNotice("");
     try {
       const updated = await decideExchange(id, decision);
@@ -40,6 +42,7 @@ export default function ExchangesPage() {
     finally { inFlight.current = false; setBusyId(null); }
   }
   return <DashboardLayout>
+    {modal}
     <div className="equipment-page-heading"><div className="dashboard-heading"><h1>Exchange requests</h1><p>Track your offers and respond to requests for your equipment.</p></div><Link to="/marketplace" className="button-primary"><Store size={18} /> Browse equipment</Link></div>
     <div className="exchange-toolbar">
       <div className="exchange-tabs" role="group" aria-label="Exchange direction">
