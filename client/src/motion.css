@@ -1,0 +1,464 @@
+/* Maintain a stationary shell. Only the page content moves. */
+:root {
+  --ease-field: cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+html {
+  scrollbar-gutter: stable;
+}
+#results {
+  scroll-margin-top: 20px;
+}
+.land {
+  isolation: isolate;
+  background-image: none;
+  background-color: #204634;
+}
+.ys-scenery {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  z-index: -2;
+  pointer-events: none;
+  background-position: inherit;
+}
+.ys-scenery:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #092518b8, #09251850 47%, transparent 78%),
+    url("/land.png") center/cover;
+  background-position: inherit;
+}
+.ys-feedback {
+  position: fixed;
+  right: max(18px, 4.5%);
+  top: 18px;
+  z-index: 45;
+  pointer-events: none;
+}
+.ys-feedback > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: white;
+  background: #123e2b;
+  padding: 13px 19px;
+  border-radius: 30px;
+  font-weight: 600;
+  box-shadow: 0 10px 30px #132f2426;
+}
+.ys-feedback svg {
+  color: #ffdf91;
+}
+.ys-loader {
+  display: grid;
+  justify-items: center;
+  gap: 11px;
+  color: var(--green);
+}
+.ys-loader span {
+  display: block;
+  width: 116px;
+  height: 3px;
+  background: #dae7d9;
+  overflow: hidden;
+  border-radius: 4px;
+}
+.ys-loader span:after {
+  content: "";
+  display: block;
+  background: #348357;
+  width: 42%;
+  height: 100%;
+  border-radius: 4px;
+}
+.ys-confirm {
+  width: min(414px, 92vw);
+  margin: auto;
+  background: #fffef9;
+  padding: clamp(20px, 4vw, 32px);
+  border-radius: 23px;
+  color: var(--dark);
+  box-shadow: 0 20px 80px #112b2455;
+}
+.ys-confirm h2 {
+  margin: 16px 0 9px;
+  font: 400 30px/1.1 var(--serif);
+  letter-spacing: -0.035em;
+}
+.ys-confirm p {
+  font-size: 15px;
+  color: #546359;
+  line-height: 1.55;
+}
+.ys-confirm form > div {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: 26px;
+  gap: 9px;
+}
+.ys-confirm button {
+  font-size: 14px;
+  padding: 10px 15px;
+}
+.ys-confirm button[data-caution="true"] {
+  background: #983d2c;
+  color: white;
+}
+.ys-confirm::backdrop {
+  background: #0f3024ad;
+  backdrop-filter: blur(5px);
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+.equipment-grid[aria-busy="true"] {
+  opacity: 0.62;
+  pointer-events: none;
+}
+.pick:has(.compare[aria-pressed="true"]) .equipment-card {
+  border-color: #49815e;
+  box-shadow: 0 0 0 2px #49815e33;
+}
+.finder:focus-within label:focus-within svg {
+  color: #167544;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #529268;
+  outline-offset: 3px;
+}
+@keyframes ys-up {
+  from {
+    opacity: 0;
+    translate: 0 13px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes ys-soft {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes ys-bloom {
+  from {
+    opacity: 0;
+    scale: 0.95;
+    translate: 0 9px;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+  }
+}
+@keyframes ys-toggle {
+  0% {
+    scale: 0.8;
+  }
+  55% {
+    scale: 1.16;
+  }
+  100% {
+    scale: 1;
+  }
+}
+@keyframes ys-drift {
+  from {
+    transform: scale(1.065);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes ys-menu {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+    scale: 0.98;
+  }
+}
+@keyframes ys-field {
+  0%,
+  100% {
+    rotate: -7deg;
+    scale: 0.93;
+  }
+  50% {
+    rotate: 7deg;
+    scale: 1.06;
+  }
+}
+@keyframes ys-glide {
+  from {
+    translate: -105% 0;
+  }
+  to {
+    translate: 255% 0;
+  }
+}
+@keyframes ys-toast {
+  0%,
+  100% {
+    opacity: 0;
+    translate: 0 -9px;
+  }
+  14%,
+  83% {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes ys-day {
+  from {
+    opacity: 0.1;
+    translate: 9px 0;
+  }
+}
+@keyframes ys-trace {
+  from {
+    scale: 0 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ys-scenery:before {
+    animation: ys-drift 5s cubic-bezier(0.18, 0.64, 0.21, 1) backwards;
+  }
+  .land .eyeline,
+  .land h1,
+  .land p,
+  .finder,
+  .chips,
+  .dashboard-heading,
+  .equipment-page-heading,
+  .dashboard-hero-content,
+  .dashboard-grid > .dashboard-card,
+  .equipment-detail-content,
+  .equipment-back-link,
+  .exchange-toolbar,
+  .equipment-form,
+  .preview,
+  .exchange-create-grid,
+  .auth-header,
+  .auth-content,
+  .visual-copy,
+  .equipment-state,
+  .sectionline,
+  .form-alert,
+  .exchange-notice,
+  .field-error,
+  .tray,
+  .calendar {
+    animation: ys-up 0.46s var(--ease-field) backwards;
+  }
+  .land h1,
+  .dashboard-hero-content,
+  .equipment-detail-content,
+  .exchange-toolbar,
+  .auth-content {
+    animation-delay: 55ms;
+  }
+  .land p,
+  .dashboard-grid > .dashboard-card,
+  .preview,
+  .visual-copy {
+    animation-delay: 110ms;
+  }
+  .finder,
+  .dashboard-grid > .dashboard-card:nth-child(2) {
+    animation-delay: 155ms;
+  }
+  .chips {
+    animation-delay: 190ms;
+  }
+  .equipment-grid,
+  .finder,
+  .form-input,
+  .calendar button,
+  .compare span,
+  .exchange-tabs button {
+    transition:
+      opacity 0.22s,
+      background-color 0.23s,
+      border-color 0.22s,
+      box-shadow 0.25s,
+      transform 0.25s,
+      color 0.22s;
+  }
+  .equipment-grid[aria-busy="true"] {
+    transition-delay: 0.12s;
+  }
+  .equipment-grid > *,
+  .exchange-grid > *,
+  .dashboard-stat,
+  .comparison[open] .columns > div {
+    animation: ys-up 0.42s var(--ease-field) backwards;
+    animation-delay: calc(var(--ys-order, 0) * 45ms);
+  }
+  :is(.equipment-grid, .exchange-grid, .dashboard-stats, .columns)
+    > :nth-child(2) {
+    --ys-order: 1;
+  }
+  :is(.equipment-grid, .exchange-grid, .dashboard-stats, .columns)
+    > :nth-child(3) {
+    --ys-order: 2;
+  }
+  :is(.equipment-grid, .exchange-grid, .dashboard-stats) > :nth-child(4) {
+    --ys-order: 3;
+  }
+  :is(.equipment-grid, .exchange-grid) > :nth-child(n + 5) {
+    --ys-order: 4;
+  }
+  .dropdown,
+  .topbar nav.visible {
+    animation: ys-menu 0.25s var(--ease-field) backwards;
+    transform-origin: top right;
+  }
+  .identity > svg,
+  .finder svg,
+  .equipment-view-link svg,
+  .dashboard-shortcuts svg,
+  .equipment-back-link svg,
+  .button-primary svg,
+  .chips svg,
+  .demo-bar a svg,
+  .savebtn svg,
+  .stat-icon {
+    transition: transform 0.28s var(--ease-field);
+  }
+  .identity[aria-expanded="true"] > svg {
+    transform: rotate(180deg);
+  }
+  .finder label:focus-within svg {
+    transform: translateY(-2px) scale(1.09);
+  }
+  .calendar > div + div button {
+    animation: ys-day 0.27s var(--ease-field) backwards;
+  }
+  .calendar > div + div button:nth-child(n + 3) {
+    animation-delay: 45ms;
+  }
+  .calendar > div + div button:nth-child(n + 5) {
+    animation-delay: 85ms;
+  }
+  .calendar > div + div button:nth-child(7) {
+    animation-delay: 120ms;
+  }
+  .savebtn[aria-pressed="true"] svg,
+  .compare svg,
+  .tray span,
+  .chips [aria-pressed="true"] svg,
+  .calendar button[aria-pressed="true"] small,
+  .exchange-status,
+  .ys-confirm[open] svg {
+    animation: ys-toggle 0.35s var(--ease-field);
+  }
+  .ys-feedback > div {
+    animation: ys-toast 1.9s var(--ease-field) both;
+  }
+  .ys-loader svg {
+    transform-origin: bottom;
+    animation: ys-field 1.7s ease-in-out infinite;
+  }
+  .ys-loader span:after {
+    animation: ys-glide 1.1s ease-in-out infinite;
+  }
+  dialog[open],
+  .equipment-detail,
+  .dashboard-hero {
+    animation: ys-bloom 0.35s var(--ease-field) backwards;
+  }
+  dialog[open]::backdrop,
+  .auth-visual,
+  .equipment-detail-image {
+    animation: ys-soft 0.32s ease;
+  }
+  :is(
+    .button-primary,
+    .button-secondary,
+    .chips button,
+    .savebtn,
+    .finder button,
+    .calendar button,
+    .demo-bar a,
+    .hearts,
+    .identity,
+    .compare,
+    .dashboard-shortcuts a
+  ) {
+    transition:
+      scale 0.2s var(--ease-field),
+      transform 0.25s var(--ease-field),
+      background-color 0.22s,
+      color 0.22s,
+      box-shadow 0.25s,
+      border-color 0.22s;
+  }
+  :is(
+      button,
+      .button-primary,
+      .button-secondary,
+      .demo-bar a,
+      .hearts
+    ):active:not(:disabled) {
+    scale: 0.965;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .equipment-card:hover,
+  a.dashboard-stat:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 34px #16362113;
+  }
+  .equipment-view-link:hover svg {
+    transform: translate(3px, -3px);
+  }
+  .equipment-back-link:hover svg {
+    transform: translateX(-4px);
+  }
+  .button-primary:hover,
+  .chips button:hover,
+  .finder button:hover,
+  .demo-bar a:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px #123a2319;
+  }
+  .dashboard-shortcuts a:hover svg,
+  .demo-bar a:hover svg:last-child {
+    transform: translateX(3px);
+  }
+  .dashboard-stat:hover .stat-icon {
+    transform: rotate(-6deg) scale(1.06);
+  }
+  .topbar nav a:not(.active):hover:after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: #8caf90;
+    animation: ys-trace 0.23s var(--ease-field);
+    transform-origin: left;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .equipment-card-image-link:hover .equipment-card-image,
+  .savebtn:hover {
+    transform: none;
+  }
+}

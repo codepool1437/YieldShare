@@ -10,7 +10,7 @@ export function useSaves(){
  const ids:string[]=JSON.parse(store.getItem(key)||'[]')
  function toggle(id:string){
   store.setItem(key,JSON.stringify(ids.includes(id)?ids.filter(i=>i!==id):[id,...ids]))
-  window.dispatchEvent(new Event('saved'))
+  window.dispatchEvent(new CustomEvent('saved',{detail:!ids.includes(id)}))
  }
  return {ids,toggle}
 }

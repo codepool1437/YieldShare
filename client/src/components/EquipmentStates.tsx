@@ -1,10 +1,10 @@
-import { AlertCircle, LoaderCircle, SearchX } from "lucide-react";
+import {FieldLoader} from "./Motion";
+import { AlertCircle, SearchX } from "lucide-react";
 
 export function EquipmentLoading() {
   return (
-    <div className="equipment-state" role="status">
-      <LoaderCircle aria-hidden="true" className="animate-spin" size={26} />
-      <p>Loading equipment…</p>
+    <div className="equipment-state">
+      <FieldLoader/>
     </div>
   );
 }

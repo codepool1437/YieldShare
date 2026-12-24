@@ -1,3 +1,4 @@
+import {Count} from "../components/Motion";
 import { ArrowLeftRight, Mail, MapPin, Tractor, CalendarCheck, Send, Inbox, Store } from "lucide-react";
 import { Link } from "react-router-dom";
 import DashboardLayout from "../components/DashboardLayout";
@@ -21,7 +22,7 @@ export default function DashboardPage() {
     <section className="dashboard-hero"><div className="dashboard-hero-content"><h2>Make more of your harvest.</h2><p>Share farming equipment and exchange produce with your community.</p></div></section>
     {error ? <EquipmentError message={error} onRetry={reload} /> : <section className="dashboard-stats" aria-label="Your activity" aria-busy={loading}>
       {stats.map(({ label, value, icon: Icon, to }) => {
-        const content = <><span className="stat-icon"><Icon size={21} aria-hidden /></span><span className="stat-label">{label}</span><strong>{loading ? "…" : value ?? "—"}</strong></>;
+        const content = <><span className="stat-icon"><Icon size={21} aria-hidden /></span><span className="stat-label">{label}</span><Count value={loading ? undefined : value}/></>;
         return to ? <Link to={to} key={label} className="dashboard-stat">{content}</Link> : <div key={label} className="dashboard-stat">{content}</div>;
       })}
     </section>}

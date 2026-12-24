@@ -1,3 +1,4 @@
+import {useDecision} from "../components/Motion";
 import Availability from "../components/Availability";
 import {Save} from "../components/Saves";
 import { useCallback, useState } from "react";
@@ -12,6 +13,7 @@ import { deactivateEquipment, getEquipment } from "../services/equipment.service
 import { useEquipmentQuery } from "../hooks/useEquipmentQuery";
 
 export default function EquipmentDetailsPage() {
+  const {ask,modal}=useDecision();
   const { id = "" } = useParams();
   const { user } = useAuth();
   const [params,setParams]=useSearchParams();
@@ -24,7 +26,7 @@ export default function EquipmentDetailsPage() {
   const isOwner = equipment?.owner?.id === user?.id;
 
   const deactivate = async () => {
-    if (busy || !equipment || !window.confirm("Deactivate this listing?")) return;
+    if (busy || !equipment || !(await ask("deactivate"))) return;
     setBusy(true); setActionError("");
     try {
       await deactivateEquipment(equipment.id);
@@ -36,6 +38,7 @@ export default function EquipmentDetailsPage() {
 
   return (
     <DashboardLayout>
+    {modal}
       <Link className="equipment-back-link" to="/marketplace"><ArrowLeft size={17} /> Back to marketplace</Link>
       {loading ? <EquipmentLoading /> : error ? <EquipmentError message={error} onRetry={reload} /> : equipment && (
         <article className="equipment-detail">
